@@ -1,0 +1,24 @@
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font:15px "Avenir Next",system-ui,sans-serif;background:#dfe5e2;color:#18233f;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,select{font:inherit;color:inherit;background:#fff;border:1px solid #b9c6c1;border-radius:8px;padding:8px 12px;min-height:40px;white-space:nowrap}
+button.primary,button.on{background:#1f4e46;border-color:#1f4e46;color:#fff}
+button:disabled{opacity:.4}
+#home{height:100%;overflow:auto;padding:calc(env(safe-area-inset-top) + 24px) 24px 40px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:32px}
+h1{font:700 34px Georgia,serif;margin-right:auto}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:28px}
+.cover{width:100%;aspect-ratio:3/4;border:0;border-radius:3px 12px 12px 3px;box-shadow:inset 14px 0 #0003,0 5px 12px #0003;color:#fff;font:700 19px Georgia,serif;white-space:normal;overflow-wrap:anywhere;padding:16px 14px 16px 24px}
+.meta{display:flex;gap:6px;margin-top:8px}.meta button{flex:1;font-size:13px;padding:6px}
+#editor{height:100%;display:flex;flex-direction:column}
+nav,footer{display:flex;gap:6px;align-items:center;overflow-x:auto;background:#f6f8f7;padding:8px;flex:none}
+nav{padding-top:calc(env(safe-area-inset-top) + 8px)}
+footer{justify-content:safe center;padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
+nav>*{flex:none}
+#color{width:44px;height:40px;border:0;background:none}
+#stage{flex:1;overflow:auto;padding:16px;touch-action:none}
+#c{display:block;margin:auto;background:#fff;box-shadow:0 3px 14px #0003;touch-action:none}
+#selbar{display:flex;gap:6px;justify-content:center;padding:6px;background:#f6f8f7}
+#ready,#busy{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);box-shadow:0 6px 24px #0005;z-index:5}
+#busy{background:#18233f;color:#fff;padding:16px 22px;border-radius:10px}

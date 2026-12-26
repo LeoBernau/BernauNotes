@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>BernauNotes</title>
+<meta name="theme-color" content="#1f4e46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BernauNotes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="home">
+  <header><h1>BernauNotes</h1>
+    <button id="new" class="primary">Neues Heft</button>
+    <button id="imphome">PDF importieren</button>
+    <button id="backup">Backup speichern</button>
+    <button id="restore">Backup laden</button>
+    <input type="file" id="file" accept=".json" hidden>
+  </header>
+  <div id="shelf"></div>
+</section>
+<section id="editor" hidden>
+  <nav>
+    <button id="back">Hefte</button>
+    <button data-tool="pen" class="on">Stift</button>
+    <button data-tool="marker">Marker</button>
+    <button data-tool="eraser">Radierer</button>
+    <button data-tool="text">Text</button>
+    <button data-tool="lasso">Lasso</button>
+    <button data-tool="laser">Laser</button>
+    <button id="img">Bild</button>
+    <button id="imp">PDF importieren</button>
+    <input type="color" id="color" value="#18233f" aria-label="Farbe">
+    <input type="range" id="size" min="1" max="12" value="3" aria-label="Strichstärke">
+    <button id="undo">Rückgängig</button>
+    <button id="redo">Wiederholen</button>
+    <select id="paper" aria-label="Papier"><option value="lines">Liniert</option><option value="grid">Kariert</option><option value="dots">Gepunktet</option><option value="blank">Blanko</option></select>
+    <button id="zout" aria-label="Verkleinern">−</button>
+    <button id="zin" aria-label="Vergrößern">+</button>
+    <button id="pdf" class="primary">Als PDF</button>
+  </nav>
+  <div id="stage"><canvas id="c"></canvas></div>
+  <div id="selbar" hidden><button id="dup">Duplizieren</button><button id="rm">Auswahl löschen</button></div>
+  <footer>
+    <button id="prev">Zurück</button><span id="pos"></span><button id="next">Weiter</button>
+    <button id="add">Neue Seite</button><button id="del">Seite löschen</button>
+  </footer>
+</section>
+<input type="file" id="imgfile" accept="image/*" hidden>
+<input type="file" id="pdffile" accept="application/pdf,.pdf" hidden>
+<button id="ready" class="primary" hidden>Datei ist fertig: jetzt speichern</button>
+<div id="busy" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
