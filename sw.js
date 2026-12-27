@@ -1,5 +1,5 @@
-const CACHE='bernaunotes-v4';
-const FILES=['./','index.html','app.js','x.js','firebase-app-compat.js','firebase-auth-compat.js','firebase-database-compat.js','pdf.min.mjs','pdf.worker.min.mjs','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
+const CACHE='bernaunotes-v5';
+const FILES=['./','index.html','app.js','x.js','y.js','pacifico-latin-400-normal.woff2','caveat-latin-700-normal.woff2','amatic-sc-latin-700-normal.woff2','fredoka-latin-700-normal.woff2','firebase-app-compat.js','firebase-auth-compat.js','firebase-database-compat.js','pdf.min.mjs','pdf.worker.min.mjs','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==CACHE).map(n=>caches.delete(n)))).then(()=>clients.claim())));
 // Erst Netz (damit Updates ankommen), offline aus dem Cache

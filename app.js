@@ -104,7 +104,7 @@ function inside([x,y],poly){let r=false;for(let i=0,k=poly.length-1;i<poly.lengt
 function moved(s,{dx,dy,k,o}){
   const X=x=>o[0]+(x-o[0])*k+dx,Y=y=>o[1]+(y-o[1])*k+dy;
   if(s.pts)return{...s,size:s.size*k,pts:s.pts.map(p=>[X(p[0]),Y(p[1])])};
-  return{...s,x:X(s.x),y:Y(s.y),...(s.type==='image'?{w:s.w*k,h:s.h*k}:{size:s.size*k})};
+  return{...s,x:X(s.x),y:Y(s.y),...(s.w!==undefined?{w:s.w*k,h:s.h*k}:{size:s.size*k})};
 }
 function select(list){sel=list;drag=null;$('#selbar').hidden=!sel.length;rebuild()}
 function pick(poly){
@@ -134,7 +134,7 @@ function near(s,[x,y]){
   if(s.type==='text'){const l=s.text.split('\n'),w=Math.max(...l.map(t=>t.length))*s.size*.6;return x>s.x-8&&x<s.x+w&&y>s.y-8&&y<s.y+l.length*s.size*1.3}
   return s.pts.some((a,i)=>{const b=s.pts[i+1]||a,dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)<10+s.size/2});
 }
-function erase(p){const page=book.pages[idx],rest=page.filter(s=>s.type==='image'||!near(s,p));if(rest.length<page.length)change(rest)}
+function erase(p){const page=book.pages[idx],rest=page.filter(s=>s.w!==undefined||!near(s,p));if(rest.length<page.length)change(rest)}
 stage.onpointerdown=e=>{
   if(e.pointerType==='pen'){penSeen=true;live=null;drag=null;pan=null;pid=null;draw()}
   if(e.pointerType==='touch'&&penSeen||e.target!==c){pan={id:e.pointerId,x:e.clientX,y:e.clientY};return}

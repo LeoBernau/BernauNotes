@@ -27,7 +27,6 @@ function setTool(t){
    +(o.s?`<label>Größe <input type="range" data-k="s" min="1" max="12" value="${o.s}"></label>`:'')
    +(t==='shape'?`<select data-k="k">${opt([['rect','Rechteck'],['ellipse','Ellipse'],['line','Linie'],['arrow','Pfeil'],['tri','Dreieck']],o.k)}</select>`:'')
    +(t==='bucket'?`<select data-k="m">${opt([['all','Ganzer Text'],['word','Nur das Wort']],o.m)}</select>`:'')
-   +(t==='head'?`<select data-k="h">${opt([['marker','Marker'],['block','Farbblock'],['line','Unterstrichen'],['wave','Welle'],['frame','Rahmen'],['shadow','Schatten'],['grad','Farbverlauf']],o.h)}</select>`:'')
    +(t==='text'?`<select data-k="f"></select><label class="btn">Font hochladen<input type="file" id="font" accept=".ttf,.otf,.woff,.woff2" hidden></label>`:'');
   const f=p.querySelector('[data-k=f]');
   if(f)for(const n of ['system-ui','serif','monospace','cursive',...fontNames])f.add(new Option(n,n,false,n===o.f));
@@ -93,7 +92,7 @@ function heading(g,s,L){
 }
 bounds=function(s){
   if(s.text!==undefined){const L=layout(s);return[s.x,s.y,s.x+L.w,s.y+L.h]}
-  if(s.type==='image')return[s.x,s.y,s.x+s.w,s.y+s.h];
+  if(s.w!==undefined)return[s.x,s.y,s.x+s.w,s.y+s.h];
   const x=s.pts.map(p=>p[0]),y=s.pts.map(p=>p[1]);return[Math.min(...x),Math.min(...y),Math.max(...x),Math.max(...y)];
 };
 const near0=near;
@@ -132,17 +131,18 @@ stage.onpointerdown=e=>{
   const hit=list.findLast(s=>!s.bg&&s.type!=='image'&&near(s,p));
   if(tool==='bucket'){
     if(!hit)return;let n={...hit,color:o.c};
-    if(hit.text!==undefined&&o.m==='word'){
+    if(hit.text!==undefined&&hit.type!=='head'&&o.m==='word'){
       const L=layout(hit),l=L.lines[Math.floor((p[1]-hit.y-L.pad)/(hit.size*1.3))],t=l?.find(t=>t.word>=0&&p[0]>=hit.x+L.pad+t.x&&p[0]<=hit.x+L.pad+t.x+t.w);
       if(!t)return;n={...hit,ws:{...hit.ws,[t.word]:o.c}};
     }else delete n.ws;
     return change(list.map(s=>s===hit?n:s));
   }
-  if(hit&&hit.text!==undefined&&hit.type===tool)return edit(hit,tool==='head'?{...hit,hs:o.h,color:o.c}:hit);
-  if(tool==='head')return edit(null,{type:'head',text:'',x:p[0],y:p[1],size:34,font:conf.text.f,color:o.c,hs:o.h});
+  if(hit&&hit.text!==undefined&&hit.type===tool)return edit(hit,tool==='head'?{...hit,...style()}:hit);
+  if(tool==='head')return edit(null,{type:'head',text:'',x:p[0]-40,y:p[1]-40,size:34,...style()});
   if(tool==='text')return edit(null,{type:'text',text:'',x:p[0],y:p[1],size:14+conf.text.s*3,font:o.f,color:o.c});
-  if(tool==='note'&&!book.margin){book.margin=true;save();size()}
-  edit(null,{type:tool,text:'',x:tool==='note'?W+10:p[0],y:p[1],size:16,color:o.c});
+  const n={type:tool,text:'',x:p[0],y:p[1],size:tool==='sticky'?21:19,font:'BN Hand',color:o.c};
+  if(tool==='note'){const[x,y]=freeSpot(p);Object.assign(n,{x,y,ax:p[0],ay:p[1]})}
+  edit(null,n);
 };
 stage.onpointermove=e=>{if(tool==='shape'&&live&&e.pointerId===pid){live.pts=shapePts(conf.shape.k,origin,pos(e));return draw()}move(e)};
 document.addEventListener('pointerdown',e=>{if(ta&&e.target!==ta)ta.blur();if(e.target===c)$('#pop').hidden=true},true);

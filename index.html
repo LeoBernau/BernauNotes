@@ -47,6 +47,19 @@ nav button{width:42px;padding:0}
 input[type=email],input[type=password]{font:inherit;padding:12px;border:1px solid #b9c6c1;border-radius:8px}
 #stage{position:relative}
 textarea{position:absolute;border:1px dashed #1f4e46;resize:none;overflow:hidden;outline:0;-webkit-user-select:text;user-select:text;touch-action:auto}
+#gal{position:fixed;inset:0;background:#0a1620aa;z-index:20;display:grid;place-items:center;padding:14px}
+#gal>div{background:#f6f8f7;border-radius:16px;width:min(760px,100%);max-height:86vh;overflow:auto;padding:12px}
+#gal header{margin:0 0 10px;gap:12px}#gal header button{margin-left:auto}
+#gal section{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+#gal section button{padding:6px;white-space:normal;font-size:12px}#gal canvas{width:100%;display:block}
+#plus{transition:transform .45s cubic-bezier(.2,1.6,.4,1),box-shadow .3s}
+#menu:not([hidden])~#plus{transform:rotate(135deg);box-shadow:0 0 0 4px #43f0e055,0 0 28px #43f0e0;animation:pulse 1.4s infinite}
+#menu button{position:relative;overflow:hidden;min-width:210px;background:#0c1b26ee;color:#d9fffb;border:1px solid #43f0e0;box-shadow:0 0 16px #43f0e066;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);padding:14px 18px;animation:boot .5s cubic-bezier(.2,1.3,.4,1) both}
+#menu button:nth-child(1){animation-delay:.09s}
+#menu button::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(90deg,#0000,#43f0e088,#0000);animation:scan .7s .35s both}
+@keyframes boot{from{opacity:0;transform:translate(50px,30px) scale(.3,.06);filter:brightness(4) blur(5px)}}
+@keyframes scan{to{left:120%}}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #43f0e000,0 0 14px #43f0e0}}
 </style>
 </head>
 <body>
@@ -57,7 +70,7 @@ textarea{position:absolute;border:1px dashed #1f4e46;resize:none;overflow:hidden
 <div id="menu" hidden><button id="new">Neues Heft</button><button id="imphome">PDF importieren</button></div><button id="plus" aria-label="Hinzufügen">+</button>
 </section>
 <section id="editor" hidden>
-  <nav><button data-tool="pen" class="on" data-i="pen" title="Stift" aria-label="Stift"></button><button data-tool="marker" data-i="marker" title="Marker" aria-label="Marker"></button><button data-tool="eraser" data-i="eraser" title="Radierer" aria-label="Radierer"></button><button data-tool="text" data-i="text" title="Text" aria-label="Text"></button><button data-tool="head" data-i="head" title="Überschrift" aria-label="Überschrift"></button><button data-tool="shape" data-i="shape" title="Formen" aria-label="Formen"></button><button data-tool="bucket" data-i="bucket" title="Farbeimer" aria-label="Farbeimer"></button><button data-tool="sticky" data-i="sticky" title="Sticky Note" aria-label="Sticky Note"></button><button data-tool="note" data-i="note" title="Randnotiz" aria-label="Randnotiz"></button><button data-tool="lasso" data-i="lasso" title="Lasso" aria-label="Lasso"></button><button data-tool="laser" data-i="laser" title="Laser" aria-label="Laser"></button><button id="img" data-i="img" title="Bild" aria-label="Bild"></button><button id="imp" data-i="imp" title="PDF importieren" aria-label="PDF importieren"></button><button id="undo" data-i="undo" title="Rückgängig" aria-label="Rückgängig"></button><button id="redo" data-i="redo" title="Wiederholen" aria-label="Wiederholen"></button><button id="zout" data-i="zout" title="Verkleinern" aria-label="Verkleinern"></button><button id="zin" data-i="zin" title="Vergrößern" aria-label="Vergrößern"></button><button id="pdf" data-i="pdf" title="Als PDF" aria-label="Als PDF"></button><select id="paper" aria-label="Papier"><option value="lines">Liniert</option><option value="grid">Kariert</option><option value="dots">Gepunktet</option><option value="blank">Blanko</option></select>
+  <nav><button data-tool="pen" class="on" data-i="pen" title="Stift" aria-label="Stift"></button><button data-tool="marker" data-i="marker" title="Marker" aria-label="Marker"></button><button data-tool="eraser" data-i="eraser" title="Radierer" aria-label="Radierer"></button><button data-tool="text" data-i="text" title="Text" aria-label="Text"></button><button data-tool="head" data-i="head" title="Überschrift" aria-label="Überschrift"></button><button data-tool="shape" data-i="shape" title="Formen" aria-label="Formen"></button><button data-tool="bucket" data-i="bucket" title="Farbeimer" aria-label="Farbeimer"></button><button data-tool="sticky" data-i="sticky" title="Sticky Note" aria-label="Sticky Note"></button><button data-tool="note" data-i="note" title="Randnotiz" aria-label="Randnotiz"></button><button data-tool="lasso" data-i="lasso" title="Lasso" aria-label="Lasso"></button><button data-tool="laser" data-i="laser" title="Laser" aria-label="Laser"></button><button id="stick" title="Sticker" aria-label="Sticker"></button><button id="dia" title="Diagramme" aria-label="Diagramme"></button><button id="img" data-i="img" title="Bild" aria-label="Bild"></button><button id="imp" data-i="imp" title="PDF importieren" aria-label="PDF importieren"></button><button id="undo" data-i="undo" title="Rückgängig" aria-label="Rückgängig"></button><button id="redo" data-i="redo" title="Wiederholen" aria-label="Wiederholen"></button><button id="zout" data-i="zout" title="Verkleinern" aria-label="Verkleinern"></button><button id="zin" data-i="zin" title="Vergrößern" aria-label="Vergrößern"></button><button id="pdf" data-i="pdf" title="Als PDF" aria-label="Als PDF"></button><select id="paper" aria-label="Papier"><option value="lines">Liniert</option><option value="grid">Kariert</option><option value="dots">Gepunktet</option><option value="blank">Blanko</option></select>
 <input type="color" id="color" value="#18233f" hidden><input type="range" id="size" min="1" max="12" value="3" hidden></nav><div id="pop" hidden></div>
   <div id="stage"><canvas id="c"></canvas></div>
   <div id="selbar" hidden><button id="dup">Duplizieren</button><button id="rm">Auswahl löschen</button></div>
@@ -70,10 +83,12 @@ textarea{position:absolute;border:1px dashed #1f4e46;resize:none;overflow:hidden
 <input type="file" id="pdffile" accept="application/pdf,.pdf" hidden>
 <button id="ready" class="primary" hidden>Datei ist fertig: jetzt speichern</button>
 <div id="busy" hidden></div>
-<script src="firebase-app-compat.js?v=4"></script>
-<script src="firebase-auth-compat.js?v=4"></script>
-<script src="firebase-database-compat.js?v=4"></script>
-<script src="app.js?v=4"></script>
-<script src="x.js?v=4"></script>
+<script src="firebase-app-compat.js?v=5"></script>
+<script src="firebase-auth-compat.js?v=5"></script>
+<script src="firebase-database-compat.js?v=5"></script>
+<script src="app.js?v=5"></script>
+<script src="x.js?v=5"></script>
+<script src="y.js?v=5"></script>
+<div id="gal" hidden></div>
 </body>
 </html>
