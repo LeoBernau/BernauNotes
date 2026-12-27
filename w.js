@@ -20,13 +20,13 @@ function drawSticker(g,s){
   else if(cat==='Moleküle'){const[a,b]=MOL[name],A=a.split(' ').map(t=>{const[e,x,y]=t.split(',');return[e,+x,+y]}),xs=A.map(t=>t[1]),ys=A.map(t=>t[2]),mx=Math.min(...xs),my=Math.min(...ys),dx=Math.max(...xs)-mx,dy=Math.max(...ys)-my,u=Math.min(80/(dx||1),58/(dy||1),32),P=A.map(([e,x,y])=>[e,50+(x-mx-dx/2)*u,37+(y-my-dy/2)*u]);
     for(const bd of b.split(' ')){const[i,t,j]=bd.split(/([-=#])/),p=P[i],q=P[j],len=Math.hypot(q[1]-p[1],q[2]-p[2]),ox=-(q[2]-p[2])/len*2.6,oy=(q[1]-p[1])/len*2.6;for(const m of t==='-'?[0]:t==='='?[-.7,.7]:[-1,0,1])path(g,[[p[1]+m*ox,p[2]+m*oy],[q[1]+m*ox,q[2]+m*oy]])}
     for(const[e,x,y]of P){g.lineWidth=.6;ball(x,y,Math.min(10,u*.36),e)}}
-  else if(cat==='Lernmarken'){g.fillStyle=s.color||'#ffd166';g.beginPath();g.roundRect?g.roundRect(3,23,94,28,14):g.rect(3,23,94,28);g.fill();g.stroke();g.fillStyle=ink===s.color?'#18233f':ink;text(name,50,38,14)}
+  else if(cat==='Lernmarken'||cat==='Aufgaben'){g.fillStyle=s.color||'#ffd166';g.beginPath();g.roundRect?g.roundRect(3,23,94,28,14):g.rect(3,23,94,28);g.fill();g.stroke();g.fillStyle=ink===s.color?'#18233f':ink;text(name,50,38,14)}
   else for(const part of LINE[cat][name].split('|'))part[0]==='o'?oval(g,...part.slice(2).split(',').map(Number)):path(g,part.split(' ').map(p=>p.split(',').map(Number)));
   if(s.label){g.fillStyle='#18233f';text(s.label,50,80,9)}
   g.restore();
 }
 const stampW=drawStamp;drawStamp=(g,s)=>s.k==='st'?drawSticker(g,s):stampW(g,s);
-const CATS={Atome:Object.keys(CPK).concat('F','Br','I','K','Ca','Mg','Fe'),'Bohr-Modelle':EL,Moleküle:Object.keys(MOL),...Object.fromEntries(Object.entries(LINE).map(([k,v])=>[k,Object.keys(v)])),Lernmarken:MARKS};
+const CATS={Atome:Object.keys(CPK).concat('F','Br','I','K','Ca','Mg','Fe'),'Bohr-Modelle':EL,Moleküle:Object.keys(MOL),...Object.fromEntries(Object.entries(LINE).map(([k,v])=>[k,Object.keys(v)])),Lernmarken:MARKS,Aufgaben:Array.from({length:10},(_,i)=>'Aufgabe '+(i+1))};
 function stickers(cat='Atome',color=''){
   const G=gallery('Sticker',CATS[cat].map(n=>[n,()=>({type:'stamp',k:'st',cat,name:n,color:color||undefined,x:0,y:0,w:150,h:112})]),(i,s)=>place(s));
   const sel_=document.createElement('select');for(const k in CATS)sel_.add(new Option(k,k,false,k===cat));sel_.onchange=()=>stickers(sel_.value,color);
@@ -136,3 +136,51 @@ stage.onpointerup=stage.onpointercancel=e=>{
   clearTimeout(hold);upW(e);
   if(swipe&&e.pointerType==='touch'){const dx=e.clientX-swipe.x;if(Math.abs(dx)>90&&Math.abs(e.clientY-swipe.y)<60&&Date.now()-swipe.t<400&&stage.scrollWidth<=stage.clientWidth+2){const i=idx+(dx<0?1:-1);if(book.pages[i])show(i)}swipe=null}
 };
+
+/* Zusätzliche Schriften */
+const MORE={Inter:'inter',Nunito:'nunito',Lora:'lora',Merriweather:'merriweather','Playfair Display':'playfair-display',Oswald:'oswald','Roboto Mono':'roboto-mono','Comic Neue':'comic-neue','Patrick Hand':'patrick-hand',Kalam:'kalam','Indie Flower':'indie-flower','Shadows Into Light':'shadows-into-light','Architects Daughter':'architects-daughter','Dancing Script':'dancing-script','Great Vibes':'great-vibes','Permanent Marker':'permanent-marker'};
+Promise.allSettled(Object.entries(MORE).map(async([n,f])=>{const x=new FontFace(n,`url(${f}.woff2)`);await x.load();document.fonts.add(x);if(!fontNames.includes(n))fontNames.push(n)})).then(()=>book&&rebuild());
+
+/* Diagramme anpassen */
+const COL=['#6c9bd2','#f2a7a0','#a8d5b8','#ffe08a','#c3aee0','#f6b77c','#8fd0d6','#d9d9d9'];
+const CFG={0:{rows:['Zeilen',1,12,4],cols:['Spalten',1,8,3]},4:{n:['Balken',2,8,4]},5:{n:['Kreisstücke',2,8,3]},6:{n:['Äste',2,8,4]},7:{n:['Ereignisse',2,8,4]},8:{n:['Kreise',2,3,2]},9:{n:['Schritte',2,6,3]}};
+const even=n=>Array.from({length:n},(_,i)=>Math.floor(100/n)+(i<100%n?1:0));
+const initial=k=>{const o={};for(const[key,v]of Object.entries(CFG[k]))o[key]=v[3];if(k===4)o.v=[45,80,35,65,55,90,25,70];if(k===5)o.v=even(o.n);return o};
+const configurable=s=>s?.type==='stamp'&&typeof s.k==='number'&&!!CFG[s.k];
+const stampC=drawStamp;
+drawStamp=function(g,s){
+  if(!configurable(s)||!s.o)return stampC(g,s);
+  const t=THEMES[s.d??0],ink=s.color||t[1],fill=t[2],o=s.o,n=o.n,k=s.k;
+  g.save();g.translate(s.x,s.y);g.scale(s.w/200,s.h/150);if(t[3]){g.fillStyle=t[3];g.fillRect(0,0,200,150)}
+  g.strokeStyle=ink;g.lineWidth=1.8;g.textAlign='center';g.textBaseline='middle';if(t[4])g.setLineDash(t[4]);
+  const ln=(...p)=>path(g,p),shape=(c,f)=>{g.fillStyle=c;f();g.fill();g.stroke()},rect=(x,y,w,h,c=fill)=>shape(c,()=>{g.beginPath();g.rect(x,y,w,h)}),circle=(x,y,r,c=fill)=>shape(c,()=>{g.beginPath();g.arc(x,y,r,0,TAU)}),label=(v,x,y)=>{g.fillStyle=ink;g.font='700 9px system-ui';g.fillText(v,x,y)};
+  if(k===0){g.fillStyle=fill;g.fillRect(5,5,190,140/o.rows);for(let i=0;i<=o.rows;i++)ln([5,5+i*140/o.rows],[195,5+i*140/o.rows]);for(let i=0;i<=o.cols;i++)ln([5+i*190/o.cols,5],[5+i*190/o.cols,145])}
+  if(k===4){const w=170/n;for(let i=0;i<n;i++){const h=o.v[i]*1.15;rect(22+i*w+w*.15,135-h,w*.7,h,i%2?COL[i]:fill);label(o.v[i],22+i*w+w/2,135-h-7)}ln([20,8],[20,135],[195,135])}
+  if(k===5){let a=-Math.PI/2;o.v.forEach((v,i)=>{const b=a+v/100*TAU,m=(a+b)/2;shape(COL[i],()=>{g.beginPath();g.moveTo(100,75);g.arc(100,75,70,a,b);g.closePath()});if(v>3){g.fillStyle='#18233f';g.font='700 10px system-ui';g.fillText(v+' %',100+46*Math.cos(m),75+46*Math.sin(m))}a=b})}
+  if(k===6){for(let i=0;i<n;i++){const a=i*TAU/n-Math.PI/2+.4,x=100+72*Math.cos(a),y=75+55*Math.sin(a);ln([100,75],[x,y]);shape(COL[i],()=>{g.beginPath();g.ellipse(x,y,24,14,0,0,TAU)})}shape(fill,()=>{g.beginPath();g.ellipse(100,75,34,21,0,0,TAU)})}
+  if(k===7){ln([5,75],[195,75],[188,70]);ln([195,75],[188,80]);const w=180/n;for(let i=0;i<n;i++){const x=10+w*i+w/2,u=i%2?1:-1;ln([x,75],[x,75+u*22]);rect(x-Math.min(22,w*.8),u>0?97:30,Math.min(44,w*1.6),23);circle(x,75,4)}}
+  if(k===8){g.globalAlpha=.6;const p=n===2?[[75,75,55],[125,75,55]]:[[76,60,48],[124,60,48],[100,97,48]];p.forEach(([x,y,r],i)=>circle(x,y,r,COL[i]))}
+  if(k===9){const h=146/(n*1.4-.4);for(let i=0;i<n;i++){const y=2+i*h*1.4;rect(55,y,90,h);if(i<n-1){const e=y+h*1.4;ln([100,y+h],[100,e]);ln([96,e-4],[100,e],[104,e-4])}}}
+  g.restore();
+};
+function config(s,done){
+  const v={...s,o:structuredClone(s.o||initial(s.k))},o=v.o;
+  const el=panel(DIA[s.k]+' anpassen','<canvas id="pv" width="400" height="300" class="card"></canvas><div id="sl"></div><button id="ok" class="primary">Übernehmen</button>');
+  const paint=()=>{const g=el.querySelector('#pv').getContext('2d');g.setTransform(2,0,0,2,0,0);g.fillStyle='#fff';g.fillRect(0,0,200,150);drawStamp(g,{...v,x:0,y:0,w:200,h:150})};
+  const build=()=>{
+    const box_=el.querySelector('#sl');box_.textContent='';
+    const slider=(name,min,max,val,set,unit='')=>{const l=document.createElement('label');l.className='slide';l.innerHTML=`<span>${name}</span><input type="range" min="${min}" max="${max}" value="${val}"><b>${val}${unit}</b>`;const i=l.querySelector('input');i.oninput=()=>{l.querySelector('b').textContent=i.value+unit;set(+i.value);paint()};box_.append(l);return l};
+    for(const[key,[name,min,max]]of Object.entries(CFG[s.k]))slider(name,min,max,o[key],x=>{o[key]=x;if(s.k===5)o.v=even(x)}).querySelector('input').onchange=build;
+    if(s.k===4)for(let i=0;i<o.n;i++)slider('Balken '+(i+1),0,100,o.v[i],x=>o.v[i]=x);
+    if(s.k===5){const rows=o.v.map((p,i)=>slider('Stück '+(i+1),0,100,p,x=>{
+      const others=o.v.map((_,j)=>j).filter(j=>j!==i),sum=others.reduce((a,j)=>a+o.v[j],0);let left=100-x;o.v[i]=x;
+      others.forEach((j,m)=>{const part=m===others.length-1?left:Math.min(left,Math.round(sum?o.v[j]/sum*(100-x):(100-x)/others.length));o.v[j]=part;left-=part});
+      others.forEach(j=>{rows[j].querySelector('input').value=o.v[j];rows[j].querySelector('b').textContent=o.v[j]+' %'});
+    },' %'))}
+  };
+  build();paint();el.querySelector('#ok').onclick=()=>{el.hidden=true;done(v)};
+}
+const placeC=place;
+place=s=>configurable(s)?config(s,placeC):placeC(s);
+$('#range').textContent='Anpassen';
+$('#range').onclick=()=>{const s=sel[0];if(sel.length===1&&ranged(s))return askRange(s,n=>replace([n]));if(sel.length===1&&configurable(s))return config(s,n=>replace([n]));alert('Wähle mit dem Lasso genau ein Diagramm oder eine Tabelle aus.')};
