@@ -184,3 +184,52 @@ const placeC=place;
 place=s=>configurable(s)?config(s,placeC):placeC(s);
 $('#range').textContent='Anpassen';
 $('#range').onclick=()=>{const s=sel[0];if(sel.length===1&&ranged(s))return askRange(s,n=>replace([n]));if(sel.length===1&&configurable(s))return config(s,n=>replace([n]));alert('Wähle mit dem Lasso genau ein Diagramm oder eine Tabelle aus.')};
+
+/* Blättern durch Scrollen: erst am Seitenende geht es zur nächsten Seite */
+let pull=0,lastWheel=0,locked=false,grab=null;
+const atTop=()=>stage.scrollTop<=2,atBottom=()=>stage.scrollTop+stage.clientHeight>=stage.scrollHeight-2;
+function flip(dir){
+  if(!book||ta||!book.pages[idx+dir])return false;
+  show(idx+dir);if(dir<0)stage.scrollTop=stage.scrollHeight;return true;
+}
+stage.addEventListener('wheel',e=>{
+  if(e.ctrlKey)return;
+  const now=Date.now(),pause=now-lastWheel;lastWheel=now;
+  if(pause>250){pull=0;locked=false}
+  if(locked)return e.preventDefault();
+  const dy=e.deltaY*(e.deltaMode===1?30:1);
+  if(dy>0&&atBottom()||dy<0&&atTop()){pull+=dy;if(Math.abs(pull)>90&&flip(Math.sign(pull))){pull=0;locked=true;e.preventDefault()}}else pull=0;
+},{passive:false});
+/* Finger: ein Finger (nach Stiftnutzung), sonst zwei Finger nach oben/unten wischen */
+const mid=()=>{const v=[...fingers.values()];return v.reduce((a,f)=>a+f.clientY,0)/v.length};
+document.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||!stage.contains(e.target))return;
+  queueMicrotask(()=>{
+    if(fingers.size===2)grab={two:true,y:mid(),end:mid(),d:spread(),z:zoom,top:atTop(),bottom:atBottom()};
+    else if(fingers.size===1&&penSeen)grab={two:false,y:e.clientY,end:e.clientY,top:atTop(),bottom:atBottom()};
+  });
+},true);
+document.addEventListener('pointermove',e=>{if(grab&&fingers.has(e.pointerId))queueMicrotask(()=>{if(grab&&fingers.size===(grab.two?2:1))grab.end=mid()})},true);
+for(const t of['pointerup','pointercancel'])window.addEventListener(t,e=>{
+  if(!grab||e.pointerType!=='touch')return;
+  const g_=grab,dy=g_.end-g_.y;grab=null;
+  if(g_.two&&Math.abs(zoom/g_.z-1)>.12)return;
+  if(dy<-90&&g_.bottom)flip(1);else if(dy>90&&g_.top)flip(-1);
+},true);
+
+/* PDF: ganzes Heft, diese Seite oder eine Auswahl */
+async function exportPages(list){
+  await Promise.all(list.flatMap(i=>book.pages[i]).filter(s=>s.src).map(s=>pic(s.src).decode().catch(()=>{})));
+  const full=book;let blob;
+  try{book={...full,pages:list.map(i=>full.pages[i])};blob=makePDF()}finally{book=full}
+  const part=list.length===full.pages.length?'':list.length===1?` - Seite ${list[0]+1}`:' - Auswahl';
+  give(blob,clean(full.name)+part+'.pdf');
+}
+$('#pdf').onclick=()=>{
+  select([]);
+  const el=panel('Als PDF speichern',`<div class="rate"><button id="one" class="primary">Nur Seite ${idx+1}</button><button id="allp">Ganzes Heft</button></div><p>Oder Seiten auswählen:</p><div class="rate">${book.pages.map((_,i)=>`<label><input type="checkbox" value="${i}"> Seite ${i+1}</label>`).join('')}</div><div class="rate"><button id="some">Auswahl speichern</button></div>`);
+  const run=list=>{if(!list.length)return alert('Bitte wähle mindestens eine Seite.');el.hidden=true;exportPages(list)};
+  el.querySelector('#one').onclick=()=>run([idx]);
+  el.querySelector('#allp').onclick=()=>run(book.pages.map((_,i)=>i));
+  el.querySelector('#some').onclick=()=>run([...el.querySelectorAll('input:checked')].map(i=>+i.value));
+};
