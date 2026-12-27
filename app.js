@@ -5,9 +5,9 @@ const COLORS=['#1f4e46','#8c2f39','#2b4c8c','#a66a14','#4b3b72'];
 let db,book,idx=0,tool='pen',zoom=1,live=null,pid=null,pan=null,penSeen=false,hist=[],future=[],timer,changed=false;
 
 /* Speicher (IndexedDB) */
-const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('bernaunotes',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const open=(name='bernaunotes')=>new Promise((ok,no)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const tx=(mode,fn)=>new Promise((ok,no)=>{const t=db.transaction('books',mode),r=fn(t.objectStore('books'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)});
-const put=b=>tx('readwrite',s=>s.put(b)).catch(()=>alert('Speichern fehlgeschlagen. Ist der Speicher voll?'));
+let put=b=>tx('readwrite',s=>s.put(b)).catch(()=>alert('Speichern fehlgeschlagen. Ist der Speicher voll?'));
 const all=()=>tx('readonly',s=>s.getAll());
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 function save(){changed=true;clearTimeout(timer);timer=setTimeout(flush,500)}
@@ -66,9 +66,9 @@ function item(g,s){
 }
 const pics=new Map();
 function pic(src){let m=pics.get(src);if(!m){m=new Image();m.onload=()=>book&&rebuild();m.src=src;pics.set(src,m)}return m}
-function render(g,page,skip=[]){paper(g,page.some(s=>s.bg)?'blank':book.paper);page.forEach(s=>skip.includes(s)||item(g,s))}
-function rebuild(){const g=cache.getContext('2d');g.setTransform(c.width/W,0,0,c.width/W,0,0);render(g,book.pages[idx],sel);draw()}
-function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(cache,0,0);ctx.setTransform(c.width/W,0,0,c.width/W,0,0);if(live){
+function render(g,page,skip=[]){paper(g,page.some(s=>s.bg)?'blank':book.paper);if(book.margin){g.fillStyle='#fbf7ea';g.fillRect(W,0,220,H);g.fillStyle='#d8cfae';g.fillRect(W,0,2,H)}page.forEach(s=>skip.includes(s)||s===editing||item(g,s));}
+function rebuild(){const g=cache.getContext('2d');g.setTransform(c.height/H,0,0,c.height/H,0,0);render(g,book.pages[idx],sel);draw()}
+function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(cache,0,0);ctx.setTransform(c.height/H,0,0,c.height/H,0,0);if(live){
     if(live.type==='lasso')dashed(()=>{ctx.beginPath();live.pts.forEach(p=>ctx.lineTo(...p));ctx.stroke()});
     else if(live.type!=='laser')item(ctx,live);
   }
@@ -117,8 +117,8 @@ function pick(poly){
 function replace(next){const page=book.pages[idx].map(s=>{const i=sel.indexOf(s);return i<0?s:next[i]});sel=next;change(page)}
 function size(){
   const r=Math.min(devicePixelRatio*zoom,3);
-  c.style.width=W*zoom+'px';c.style.height=H*zoom+'px';
-  c.width=cache.width=Math.round(W*r);c.height=cache.height=Math.round(H*r);rebuild();
+  c.style.width=pw()*zoom+'px';c.style.height=H*zoom+'px';
+  c.width=cache.width=Math.round(pw()*r);c.height=cache.height=Math.round(H*r);rebuild();
 }
 function ui(){
   $('#pos').textContent=`Seite ${idx+1} von ${book.pages.length}`;
@@ -257,7 +257,7 @@ async function give(blob,name){
 }
 /* Minimaler PDF-Generator: jede Seite als JPEG auf A4 */
 function makePDF(){
-  const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const g=cv.getContext('2d');g.scale(2,2);
+  const cv=document.createElement('canvas');cv.width=pw()*2;cv.height=H*2;const g=cv.getContext('2d');g.scale(2,2);
   const enc=new TextEncoder(),parts=[],off=[];let len=0;
   const add=d=>{if(typeof d==='string')d=enc.encode(d);parts.push(d);len+=d.length};
   const obj=(n,dict,data)=>{off[n]=len;add(`${n} 0 obj\n${dict}\n`);if(data){add('stream\n');add(data);add('\nendstream\n')}add('endobj\n')};
@@ -268,8 +268,8 @@ function makePDF(){
   book.pages.forEach((page,i)=>{
     render(g,page);
     const jpg=Uint8Array.from(atob(cv.toDataURL('image/jpeg',.9).split(',')[1]),x=>x.charCodeAt(0));
-    const n=3+i*3,cmd='q 595 0 0 842 0 0 cm /I Do Q';
-    obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);
+    const n=3+i*3,cmd=`q ${595*pw()/W} 0 0 842 0 0 cm /I Do Q`;
+    obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${595*pw()/W} 842]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);
     obj(n+1,`<</Length ${cmd.length}>>`,cmd);
     obj(n+2,`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>`,jpg);
   });
@@ -292,7 +292,7 @@ $('#restore').onclick=()=>$('#file').click();
 $('#file').onchange=async e=>{
   try{
     const data=JSON.parse(await e.target.files[0].text());
-    if(!Array.isArray(data)||!data.every(b=>b.id&&b.name&&Array.isArray(b.pages)))throw 0;
+    if(!Array.isArray(data)||!data.every(b=>b.id&&b.name&&(b.kind||Array.isArray(b.pages))))throw 0;
     const have=new Set((await all()).map(b=>b.id));
     for(const b of data){if(have.has(b.id)){b.id=uid();b.name+=' (Backup)'}await put(b)}
     home();
@@ -300,5 +300,4 @@ $('#file').onchange=async e=>{
   e.target.value='';
 };
 
-open().then(d=>{db=d;home();navigator.storage?.persist?.()}).catch(()=>alert('Lokaler Speicher ist nicht verfügbar. Bitte nicht im privaten Modus öffnen.'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

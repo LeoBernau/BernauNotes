@@ -13,39 +13,18 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<section id="home">
-  <header><h1>BernauNotes</h1>
-    <button id="new" class="primary">Neues Heft</button>
-    <button id="imphome">PDF importieren</button>
-    <button id="backup">Backup speichern</button>
-    <button id="restore">Backup laden</button>
-    <input type="file" id="file" accept=".json" hidden>
-  </header>
-  <div id="shelf"></div>
+<section id="login" hidden><h1>BernauNotes</h1><input id="mail" type="email" placeholder="E-Mail" autocomplete="username"><input id="pass" type="password" placeholder="Passwort" autocomplete="current-password"><button id="go" class="primary">Anmelden</button><p id="err"></p></section>
+<section id="home" hidden>
+  <header><h1>BernauNotes</h1><button id="backup">Backup speichern</button><button id="restore">Backup laden</button><input type="file" id="file" accept=".json" hidden></header>
+  <div id="shelf"></div><p><span id="status"></span> <button id="out">Abmelden</button></p>
+<div id="menu" hidden><button id="new">Neues Heft</button><button id="imphome">PDF importieren</button></div><button id="plus" aria-label="Hinzufügen">+</button>
 </section>
 <section id="editor" hidden>
-  <nav>
-    <button id="back">Hefte</button>
-    <button data-tool="pen" class="on">Stift</button>
-    <button data-tool="marker">Marker</button>
-    <button data-tool="eraser">Radierer</button>
-    <button data-tool="text">Text</button>
-    <button data-tool="lasso">Lasso</button>
-    <button data-tool="laser">Laser</button>
-    <button id="img">Bild</button>
-    <button id="imp">PDF importieren</button>
-    <input type="color" id="color" value="#18233f" aria-label="Farbe">
-    <input type="range" id="size" min="1" max="12" value="3" aria-label="Strichstärke">
-    <button id="undo">Rückgängig</button>
-    <button id="redo">Wiederholen</button>
-    <select id="paper" aria-label="Papier"><option value="lines">Liniert</option><option value="grid">Kariert</option><option value="dots">Gepunktet</option><option value="blank">Blanko</option></select>
-    <button id="zout" aria-label="Verkleinern">−</button>
-    <button id="zin" aria-label="Vergrößern">+</button>
-    <button id="pdf" class="primary">Als PDF</button>
-  </nav>
+  <nav><button data-tool="pen" class="on" data-i="pen" title="Stift" aria-label="Stift"></button><button data-tool="marker" data-i="marker" title="Marker" aria-label="Marker"></button><button data-tool="eraser" data-i="eraser" title="Radierer" aria-label="Radierer"></button><button data-tool="text" data-i="text" title="Text" aria-label="Text"></button><button data-tool="shape" data-i="shape" title="Formen" aria-label="Formen"></button><button data-tool="bucket" data-i="bucket" title="Farbeimer" aria-label="Farbeimer"></button><button data-tool="sticky" data-i="sticky" title="Sticky Note" aria-label="Sticky Note"></button><button data-tool="note" data-i="note" title="Randnotiz" aria-label="Randnotiz"></button><button data-tool="lasso" data-i="lasso" title="Lasso" aria-label="Lasso"></button><button data-tool="laser" data-i="laser" title="Laser" aria-label="Laser"></button><button id="img" data-i="img" title="Bild" aria-label="Bild"></button><button id="imp" data-i="imp" title="PDF importieren" aria-label="PDF importieren"></button><button id="undo" data-i="undo" title="Rückgängig" aria-label="Rückgängig"></button><button id="redo" data-i="redo" title="Wiederholen" aria-label="Wiederholen"></button><button id="zout" data-i="zout" title="Verkleinern" aria-label="Verkleinern"></button><button id="zin" data-i="zin" title="Vergrößern" aria-label="Vergrößern"></button><button id="pdf" data-i="pdf" title="Als PDF" aria-label="Als PDF"></button><select id="paper" aria-label="Papier"><option value="lines">Liniert</option><option value="grid">Kariert</option><option value="dots">Gepunktet</option><option value="blank">Blanko</option></select>
+<input type="color" id="color" value="#18233f" hidden><input type="range" id="size" min="1" max="12" value="3" hidden></nav><div id="pop" hidden></div>
   <div id="stage"><canvas id="c"></canvas></div>
   <div id="selbar" hidden><button id="dup">Duplizieren</button><button id="rm">Auswahl löschen</button></div>
-  <footer>
+  <footer><button id="back" data-i="back">Hefte</button>
     <button id="prev">Zurück</button><span id="pos"></span><button id="next">Weiter</button>
     <button id="add">Neue Seite</button><button id="del">Seite löschen</button>
   </footer>
@@ -54,6 +33,10 @@
 <input type="file" id="pdffile" accept="application/pdf,.pdf" hidden>
 <button id="ready" class="primary" hidden>Datei ist fertig: jetzt speichern</button>
 <div id="busy" hidden></div>
+<script src="firebase-app-compat.js"></script>
+<script src="firebase-auth-compat.js"></script>
+<script src="firebase-database-compat.js"></script>
 <script src="app.js"></script>
+<script src="x.js"></script>
 </body>
 </html>
