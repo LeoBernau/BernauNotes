@@ -10,7 +10,44 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{font:15px "Avenir Next",system-ui,sans-serif;background:#dfe5e2;color:#18233f;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button,select{font:inherit;color:inherit;background:#fff;border:1px solid #b9c6c1;border-radius:8px;padding:8px 12px;min-height:40px;white-space:nowrap}
+button.primary,button.on{background:#1f4e46;border-color:#1f4e46;color:#fff}
+button:disabled{opacity:.4}
+#home{height:100%;overflow:auto;padding:calc(env(safe-area-inset-top) + 24px) 24px 40px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:32px}
+h1{font:700 34px Georgia,serif;margin-right:auto}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:28px}
+.cover{width:100%;aspect-ratio:3/4;border:0;border-radius:3px 12px 12px 3px;box-shadow:inset 14px 0 #0003,0 5px 12px #0003;color:#fff;font:700 19px Georgia,serif;white-space:normal;overflow-wrap:anywhere;padding:16px 14px 16px 24px}
+.meta{display:flex;gap:6px;margin-top:8px}.meta button{flex:1;font-size:13px;padding:6px}
+#editor{height:100%;display:flex;flex-direction:column}
+nav,footer{display:flex;gap:6px;align-items:center;overflow-x:auto;background:#f6f8f7;padding:8px;flex:none}
+nav{padding-top:calc(env(safe-area-inset-top) + 8px)}
+footer{justify-content:safe center;padding-bottom:calc(env(safe-area-inset-bottom) + 8px)}
+nav>*{flex:none}
+#color{width:44px;height:40px;border:0;background:none}
+#stage{flex:1;overflow:auto;padding:16px;touch-action:none}
+#c{display:block;margin:auto;background:#fff;box-shadow:0 3px 14px #0003;touch-action:none}
+#selbar{display:flex;gap:6px;justify-content:center;padding:6px;background:#f6f8f7}
+#ready,#busy{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);box-shadow:0 6px 24px #0005;z-index:5}
+#busy{background:#18233f;color:#fff;padding:16px 22px;border-radius:10px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+nav button{width:42px;padding:0}
+#pop{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px;background:#fff;border-bottom:1px solid #b9c6c1}
+.btn{border:1px solid #b9c6c1;border-radius:8px;padding:8px 12px}
+#back{background:#e3b23c;border:0;border-radius:24px;font-weight:700;margin-right:auto;box-shadow:0 2px 6px #0003}
+#plus{position:fixed;right:22px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:54px;height:54px;border-radius:50%;background:#1f4e46;color:#fff;font-size:30px;padding:0}
+#menu{position:fixed;right:22px;bottom:calc(env(safe-area-inset-bottom) + 86px);display:flex;flex-direction:column;gap:8px}
+#home p{margin-top:40px;font-size:13px;padding-bottom:70px}
+#login{max-width:320px;margin:auto;padding:18vh 24px;display:flex;flex-direction:column;gap:12px}
+input[type=email],input[type=password]{font:inherit;padding:12px;border:1px solid #b9c6c1;border-radius:8px}
+#stage{position:relative}
+textarea{position:absolute;border:1px dashed #1f4e46;resize:none;overflow:hidden;outline:0;-webkit-user-select:text;user-select:text;touch-action:auto}
+</style>
 </head>
 <body>
 <section id="login" hidden><h1>BernauNotes</h1><input id="mail" type="email" placeholder="E-Mail" autocomplete="username"><input id="pass" type="password" placeholder="Passwort" autocomplete="current-password"><button id="go" class="primary">Anmelden</button><p id="err"></p></section>
@@ -20,7 +57,7 @@
 <div id="menu" hidden><button id="new">Neues Heft</button><button id="imphome">PDF importieren</button></div><button id="plus" aria-label="Hinzufügen">+</button>
 </section>
 <section id="editor" hidden>
-  <nav><button data-tool="pen" class="on" data-i="pen" title="Stift" aria-label="Stift"></button><button data-tool="marker" data-i="marker" title="Marker" aria-label="Marker"></button><button data-tool="eraser" data-i="eraser" title="Radierer" aria-label="Radierer"></button><button data-tool="text" data-i="text" title="Text" aria-label="Text"></button><button data-tool="shape" data-i="shape" title="Formen" aria-label="Formen"></button><button data-tool="bucket" data-i="bucket" title="Farbeimer" aria-label="Farbeimer"></button><button data-tool="sticky" data-i="sticky" title="Sticky Note" aria-label="Sticky Note"></button><button data-tool="note" data-i="note" title="Randnotiz" aria-label="Randnotiz"></button><button data-tool="lasso" data-i="lasso" title="Lasso" aria-label="Lasso"></button><button data-tool="laser" data-i="laser" title="Laser" aria-label="Laser"></button><button id="img" data-i="img" title="Bild" aria-label="Bild"></button><button id="imp" data-i="imp" title="PDF importieren" aria-label="PDF importieren"></button><button id="undo" data-i="undo" title="Rückgängig" aria-label="Rückgängig"></button><button id="redo" data-i="redo" title="Wiederholen" aria-label="Wiederholen"></button><button id="zout" data-i="zout" title="Verkleinern" aria-label="Verkleinern"></button><button id="zin" data-i="zin" title="Vergrößern" aria-label="Vergrößern"></button><button id="pdf" data-i="pdf" title="Als PDF" aria-label="Als PDF"></button><select id="paper" aria-label="Papier"><option value="lines">Liniert</option><option value="grid">Kariert</option><option value="dots">Gepunktet</option><option value="blank">Blanko</option></select>
+  <nav><button data-tool="pen" class="on" data-i="pen" title="Stift" aria-label="Stift"></button><button data-tool="marker" data-i="marker" title="Marker" aria-label="Marker"></button><button data-tool="eraser" data-i="eraser" title="Radierer" aria-label="Radierer"></button><button data-tool="text" data-i="text" title="Text" aria-label="Text"></button><button data-tool="head" data-i="head" title="Überschrift" aria-label="Überschrift"></button><button data-tool="shape" data-i="shape" title="Formen" aria-label="Formen"></button><button data-tool="bucket" data-i="bucket" title="Farbeimer" aria-label="Farbeimer"></button><button data-tool="sticky" data-i="sticky" title="Sticky Note" aria-label="Sticky Note"></button><button data-tool="note" data-i="note" title="Randnotiz" aria-label="Randnotiz"></button><button data-tool="lasso" data-i="lasso" title="Lasso" aria-label="Lasso"></button><button data-tool="laser" data-i="laser" title="Laser" aria-label="Laser"></button><button id="img" data-i="img" title="Bild" aria-label="Bild"></button><button id="imp" data-i="imp" title="PDF importieren" aria-label="PDF importieren"></button><button id="undo" data-i="undo" title="Rückgängig" aria-label="Rückgängig"></button><button id="redo" data-i="redo" title="Wiederholen" aria-label="Wiederholen"></button><button id="zout" data-i="zout" title="Verkleinern" aria-label="Verkleinern"></button><button id="zin" data-i="zin" title="Vergrößern" aria-label="Vergrößern"></button><button id="pdf" data-i="pdf" title="Als PDF" aria-label="Als PDF"></button><select id="paper" aria-label="Papier"><option value="lines">Liniert</option><option value="grid">Kariert</option><option value="dots">Gepunktet</option><option value="blank">Blanko</option></select>
 <input type="color" id="color" value="#18233f" hidden><input type="range" id="size" min="1" max="12" value="3" hidden></nav><div id="pop" hidden></div>
   <div id="stage"><canvas id="c"></canvas></div>
   <div id="selbar" hidden><button id="dup">Duplizieren</button><button id="rm">Auswahl löschen</button></div>
@@ -33,10 +70,10 @@
 <input type="file" id="pdffile" accept="application/pdf,.pdf" hidden>
 <button id="ready" class="primary" hidden>Datei ist fertig: jetzt speichern</button>
 <div id="busy" hidden></div>
-<script src="firebase-app-compat.js"></script>
-<script src="firebase-auth-compat.js"></script>
-<script src="firebase-database-compat.js"></script>
-<script src="app.js"></script>
-<script src="x.js"></script>
+<script src="firebase-app-compat.js?v=4"></script>
+<script src="firebase-auth-compat.js?v=4"></script>
+<script src="firebase-database-compat.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="x.js?v=4"></script>
 </body>
 </html>

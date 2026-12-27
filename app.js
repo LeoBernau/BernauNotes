@@ -69,7 +69,7 @@ function pic(src){let m=pics.get(src);if(!m){m=new Image();m.onload=()=>book&&re
 function render(g,page,skip=[]){paper(g,page.some(s=>s.bg)?'blank':book.paper);if(book.margin){g.fillStyle='#fbf7ea';g.fillRect(W,0,220,H);g.fillStyle='#d8cfae';g.fillRect(W,0,2,H)}page.forEach(s=>skip.includes(s)||s===editing||item(g,s));}
 function rebuild(){const g=cache.getContext('2d');g.setTransform(c.height/H,0,0,c.height/H,0,0);render(g,book.pages[idx],sel);draw()}
 function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(cache,0,0);ctx.setTransform(c.height/H,0,0,c.height/H,0,0);if(live){
-    if(live.type==='lasso')dashed(()=>{ctx.beginPath();live.pts.forEach(p=>ctx.lineTo(...p));ctx.stroke()});
+    if(live.type==='lasso')dashed(()=>{ctx.beginPath();live.pts.forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fillStyle='#1f4e4618';ctx.fill();ctx.stroke()});
     else if(live.type!=='laser')item(ctx,live);
   }
   if(sel.length){
