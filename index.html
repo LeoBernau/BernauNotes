@@ -60,6 +60,14 @@ textarea{position:absolute;border:1px dashed #1f4e46;resize:none;overflow:hidden
 @keyframes boot{from{opacity:0;transform:translate(50px,30px) scale(.3,.06);filter:brightness(4) blur(5px)}}
 @keyframes scan{to{left:120%}}
 @keyframes pulse{50%{box-shadow:0 0 0 10px #43f0e000,0 0 14px #43f0e0}}
+#shelf h2{grid-column:1/-1;font:700 19px Georgia,serif;border-bottom:4px solid;padding-bottom:4px}
+.meta{flex-wrap:wrap}.cover.cards{aspect-ratio:3/4;box-shadow:6px -6px 0 #c9868d,12px -12px 0 #e6c3c6;border-radius:12px}
+.f{position:static;display:block;width:100%;margin:8px 0;padding:10px;font:inherit;min-height:60px;background:#fff}
+.row{display:flex;gap:10px;justify-content:space-between;margin-top:12px;white-space:pre-wrap}
+.flip{width:100%;min-height:220px;font-size:22px;white-space:pre-wrap}.flip.back{background:#e8f3ef}
+.rate{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}.rate input{width:80px;padding:6px}
+@media(prefers-color-scheme:dark){body{background:#151c1a;color:#e8efec}nav,footer,#selbar,#pop,#gal>div{background:#1f2926}button,select,.f{background:#2b3733;color:#e8efec;border-color:#46554f}#gal canvas{background:#fff;border-radius:6px}}
+.thumb{text-align:center}.thumb canvas{cursor:pointer;border:1px solid #b9c6c1}.thumb button{min-height:32px;padding:4px 8px}.card{display:block;max-width:100%;max-height:35vh;margin:8px auto;background:#fff}.hit{display:block;width:100%;text-align:left;margin-top:6px;white-space:normal}
 </style>
 </head>
 <body>
@@ -67,28 +75,30 @@ textarea{position:absolute;border:1px dashed #1f4e46;resize:none;overflow:hidden
 <section id="home" hidden>
   <header><h1>BernauNotes</h1><button id="backup">Backup speichern</button><button id="restore">Backup laden</button><input type="file" id="file" accept=".json" hidden></header>
   <div id="shelf"></div><p><span id="status"></span> <button id="out">Abmelden</button></p>
-<div id="menu" hidden><button id="new">Neues Heft</button><button id="imphome">PDF importieren</button></div><button id="plus" aria-label="Hinzufügen">+</button>
+<div id="menu" hidden><button id="new">Neues Heft</button><button id="newdeck">Neue Karteikarten</button><button id="find">Suchen</button><button id="imphome">PDF importieren</button></div><button id="plus" aria-label="Hinzufügen">+</button>
 </section>
 <section id="editor" hidden>
-  <nav><button data-tool="pen" class="on" data-i="pen" title="Stift" aria-label="Stift"></button><button data-tool="marker" data-i="marker" title="Marker" aria-label="Marker"></button><button data-tool="eraser" data-i="eraser" title="Radierer" aria-label="Radierer"></button><button data-tool="text" data-i="text" title="Text" aria-label="Text"></button><button data-tool="head" data-i="head" title="Überschrift" aria-label="Überschrift"></button><button data-tool="shape" data-i="shape" title="Formen" aria-label="Formen"></button><button data-tool="bucket" data-i="bucket" title="Farbeimer" aria-label="Farbeimer"></button><button data-tool="sticky" data-i="sticky" title="Sticky Note" aria-label="Sticky Note"></button><button data-tool="note" data-i="note" title="Randnotiz" aria-label="Randnotiz"></button><button data-tool="lasso" data-i="lasso" title="Lasso" aria-label="Lasso"></button><button data-tool="laser" data-i="laser" title="Laser" aria-label="Laser"></button><button id="stick" title="Sticker" aria-label="Sticker"></button><button id="dia" title="Diagramme" aria-label="Diagramme"></button><button id="img" data-i="img" title="Bild" aria-label="Bild"></button><button id="imp" data-i="imp" title="PDF importieren" aria-label="PDF importieren"></button><button id="undo" data-i="undo" title="Rückgängig" aria-label="Rückgängig"></button><button id="redo" data-i="redo" title="Wiederholen" aria-label="Wiederholen"></button><button id="zout" data-i="zout" title="Verkleinern" aria-label="Verkleinern"></button><button id="zin" data-i="zin" title="Vergrößern" aria-label="Vergrößern"></button><button id="pdf" data-i="pdf" title="Als PDF" aria-label="Als PDF"></button><select id="paper" aria-label="Papier"><option value="lines">Liniert</option><option value="grid">Kariert</option><option value="dots">Gepunktet</option><option value="blank">Blanko</option></select>
+  <nav><button data-tool="pen" class="on" data-i="pen" title="Stift" aria-label="Stift"></button><button data-tool="marker" data-i="marker" title="Marker" aria-label="Marker"></button><button data-tool="eraser" data-i="eraser" title="Radierer" aria-label="Radierer"></button><button data-tool="text" data-i="text" title="Text" aria-label="Text"></button><button data-tool="head" data-i="head" title="Überschrift" aria-label="Überschrift"></button><button data-tool="shape" data-i="shape" title="Formen" aria-label="Formen"></button><button data-tool="bucket" data-i="bucket" title="Farbeimer" aria-label="Farbeimer"></button><button data-tool="sticky" data-i="sticky" title="Sticky Note" aria-label="Sticky Note"></button><button data-tool="note" data-i="note" title="Randnotiz" aria-label="Randnotiz"></button><button data-tool="tape" title="Abdeckstreifen" aria-label="Abdeckstreifen"></button><button data-tool="lasso" data-i="lasso" title="Lasso" aria-label="Lasso"></button><button data-tool="laser" data-i="laser" title="Laser" aria-label="Laser"></button><button id="stick" title="Sticker" aria-label="Sticker"></button><button id="dia" title="Diagramme" aria-label="Diagramme"></button><button id="img" data-i="img" title="Bild" aria-label="Bild"></button><button id="imp" data-i="imp" title="PDF importieren" aria-label="PDF importieren"></button><button id="undo" data-i="undo" title="Rückgängig" aria-label="Rückgängig"></button><button id="redo" data-i="redo" title="Wiederholen" aria-label="Wiederholen"></button><button id="zout" data-i="zout" title="Verkleinern" aria-label="Verkleinern"></button><button id="zin" data-i="zin" title="Vergrößern" aria-label="Vergrößern"></button><button id="pdf" data-i="pdf" title="Als PDF" aria-label="Als PDF"></button><select id="paper" aria-label="Papier"><option value="lines">Liniert</option><option value="grid">Kariert</option><option value="dots">Gepunktet</option><option value="blank">Blanko</option></select>
 <input type="color" id="color" value="#18233f" hidden><input type="range" id="size" min="1" max="12" value="3" hidden></nav><div id="pop" hidden></div>
   <div id="stage"><canvas id="c"></canvas></div>
-  <div id="selbar" hidden><button id="dup">Duplizieren</button><button id="rm">Auswahl löschen</button></div>
+  <div id="selbar" hidden><button id="range">Zahlenbereich</button><button id="label">Beschriften</button><button id="tocard">Karteikarte</button><button id="dup">Duplizieren</button><button id="rm">Auswahl löschen</button></div>
   <footer><button id="back" data-i="back">Hefte</button>
     <button id="prev">Zurück</button><span id="pos"></span><button id="next">Weiter</button>
-    <button id="add">Neue Seite</button><button id="del">Seite löschen</button>
+    <button id="pages">Übersicht</button><button id="find2">Suchen</button><button id="add">Neue Seite</button><button id="del">Seite löschen</button>
   </footer>
 </section>
 <input type="file" id="imgfile" accept="image/*" hidden>
 <input type="file" id="pdffile" accept="application/pdf,.pdf" hidden>
 <button id="ready" class="primary" hidden>Datei ist fertig: jetzt speichern</button>
 <div id="busy" hidden></div>
-<script src="firebase-app-compat.js?v=5"></script>
-<script src="firebase-auth-compat.js?v=5"></script>
-<script src="firebase-database-compat.js?v=5"></script>
-<script src="app.js?v=5"></script>
-<script src="x.js?v=5"></script>
-<script src="y.js?v=5"></script>
+<script src="firebase-app-compat.js?v=7"></script>
+<script src="firebase-auth-compat.js?v=7"></script>
+<script src="firebase-database-compat.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script src="x.js?v=7"></script>
+<script src="y.js?v=7"></script>
+<script src="z.js?v=7"></script>
+<script src="w.js?v=7"></script>
 <div id="gal" hidden></div>
 </body>
 </html>

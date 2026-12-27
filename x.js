@@ -163,7 +163,7 @@ async function sync(){
     const ix=(await cloud.child('index').get()).val()||{},mine=new Map((await all()).map(b=>[b.id,b]));
     for(const[id,t]of Object.entries(ix)){
       const b=mine.get(id);if(book?.id===id)continue;
-      if(t>0&&(!b||t>b.updated)){const v=(await cloud.child('books/'+id).get()).val();if(v)await local(JSON.parse(Object.values(v).join('')))}
+      if(t>0&&(!b||t>b.updated)){const v=await fetchBook(id,b);if(v)await local(v)}
       else if(t<0&&b&&-t>=b.updated)await tx('readwrite',s=>s.delete(id));
     }
     for(const b of mine.values())if(b.updated>Math.abs(ix[b.id]||0))await upload(b);

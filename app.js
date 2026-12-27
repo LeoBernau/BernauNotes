@@ -103,7 +103,7 @@ function box(list){const b=list.map(bounds);return[0,1,2,3].map(i=>Math[i<2?'min
 function inside([x,y],poly){let r=false;for(let i=0,k=poly.length-1;i<poly.length;k=i++){const[a,b]=poly[i],[d,e]=poly[k];if(b>y!==e>y&&x<(d-a)*(y-b)/(e-b)+a)r=!r}return r}
 function moved(s,{dx,dy,k,o}){
   const X=x=>o[0]+(x-o[0])*k+dx,Y=y=>o[1]+(y-o[1])*k+dy;
-  if(s.pts)return{...s,size:s.size*k,pts:s.pts.map(p=>[X(p[0]),Y(p[1])])};
+  if(s.pts)return{...s,size:s.size*k,pts:s.pts.map(p=>[X(p[0]),Y(p[1]),...p.slice(2)])};
   return{...s,x:X(s.x),y:Y(s.y),...(s.w!==undefined?{w:s.w*k,h:s.h*k}:{size:s.size*k})};
 }
 function select(list){sel=list;drag=null;$('#selbar').hidden=!sel.length;rebuild()}
