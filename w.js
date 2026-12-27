@@ -233,3 +233,58 @@ $('#pdf').onclick=()=>{
   el.querySelector('#allp').onclick=()=>run(book.pages.map((_,i)=>i));
   el.querySelector('#some').onclick=()=>run([...el.querySelectorAll('input:checked')].map(i=>+i.value));
 };
+
+/* Durchgehendes Scrollen: alle Seiten untereinander. #c ist die aktive Seite, die anderen sind Vorschauen. */
+flip=()=>false;
+const stash=new WeakMap();
+const others=()=>[...stage.querySelectorAll('.pg')];
+const sizes=()=>[c,...others()].forEach(x=>{x.style.width=pw()*zoom+'px';x.style.height=H*zoom+'px'});
+async function paintPage(cv){
+  const b=book,i=+cv.dataset.i,p=b.pages[i];cv.dataset.done=1;
+  await Promise.all(p.filter(s=>s.src).map(s=>pic(s.src).decode().catch(()=>{})));
+  if(book!==b||!cv.isConnected)return;
+  const r=Math.min(devicePixelRatio*zoom,2),g=cv.getContext('2d');cv.width=pw()*r;cv.height=H*r;g.setTransform(r,0,0,r,0,0);render(g,p);
+}
+function lazy(){
+  const top=stage.scrollTop,h=stage.clientHeight;
+  for(const cv of others()){
+    const near_=cv.offsetTop<top+h*2&&cv.offsetTop+cv.offsetHeight>top-h;
+    if(near_&&!cv.dataset.done)paintPage(cv);
+    else if(!near_&&cv.dataset.done){cv.width=cv.height=1;delete cv.dataset.done}
+  }
+}
+function stack(){
+  others().forEach(x=>x.remove());
+  book.pages.forEach((_,i)=>{if(i===idx)return;const cv=document.createElement('canvas');cv.className='pg';cv.dataset.i=i;cv.width=cv.height=1;i<idx?stage.insertBefore(cv,c):stage.append(cv)});
+  sizes();
+}
+const sizeS=size;size=()=>{sizeS();sizes();others().forEach(x=>delete x.dataset.done);lazy()};
+const showS=show;
+function go(i){
+  stash.set(book.pages[idx],[hist,future]);showS(i);
+  const old=stash.get(book.pages[i]);if(old){[hist,future]=old;ui()}
+  stack();
+}
+show=i=>{go(i);stage.scrollTop=c.offsetTop-16;lazy()};
+function activate(i){if(i===idx||!book.pages[i])return;const top=stage.scrollTop;go(i);stage.scrollTop=top;lazy()}
+const busy_=()=>pid!==null||live||drag||pan||ta||sel.length||fingers.size;
+function follow(){
+  if(!book)return;lazy();
+  if(busy_())return;
+  const m=stage.scrollTop+stage.clientHeight/2,all_=[c,...others()];
+  const hit=all_.find(x=>x.offsetTop<=m&&x.offsetTop+x.offsetHeight+18>m);
+  if(hit&&hit!==c)activate(+hit.dataset.i);
+}
+let queued=false;
+stage.addEventListener('scroll',()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;follow()})},{passive:true});
+for(const t of['pointerup','pointercancel'])window.addEventListener(t,()=>setTimeout(follow,50));
+document.addEventListener('pointermove',()=>pinch&&queueMicrotask(sizes),true);
+/* Direkt auf einer anderen Seite losschreiben */
+const downS=stage.onpointerdown;
+stage.onpointerdown=e=>{
+  const t=e.target;
+  if(!t.classList.contains('pg')||e.pointerType==='touch'&&penSeen)return downS(e);
+  if(sel.length)select([]);
+  activate(+t.dataset.i);
+  downS({target:c,pointerId:e.pointerId,pointerType:e.pointerType,clientX:e.clientX,clientY:e.clientY,button:e.button,pressure:e.pressure,preventDefault:()=>e.preventDefault()});
+};
